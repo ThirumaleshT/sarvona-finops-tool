@@ -70,7 +70,7 @@ with st.sidebar:
     st.markdown("**Want this for your real account?** SARVONA's Cloud Cost Review covers AWS and Azure, "
                 "with read-only access and every finding checked by a person. Price on request.")
     book_review("sidebar")
-    providers = st.multiselect("Select Providers", ["AWS", "Azure", "GCP"], default=["AWS", "Azure"])
+    providers = st.multiselect("Select Providers", ["AWS", "Azure", "GCP (sample only)"], default=["AWS", "Azure"])
     aws_region = st.selectbox("Sample AWS region", ["us-east-1", "eu-west-1", "ap-south-1"])
 
     st.markdown("---")
@@ -498,13 +498,14 @@ else:
         st.markdown("### Azure Support\nVM optimization, Reservations, Hybrid Benefit")
     with c3:
         st.markdown("[![GCP](https://raw.githubusercontent.com/devicons/devicon/master/icons/google/google-original.svg)](https://cloud.google.com/)")
-        st.markdown("### GCP Support\nCommitted use discounts, Rightsizing")
+        st.markdown("### GCP (sample only)\nCommitted use discounts and rightsizing, shown with sample data in this demo. "
+                    "SARVONA's Cloud Cost Review currently covers AWS and Azure.")
 
     st.markdown("---")
 
     features = [
         {"icon": "🎯", "title": "Smart Analysis", "desc": "Statistical checks spot cost anomalies and optimization opportunities"},
-        {"icon": "🏢", "title": "Multi-Cloud", "desc": "Unified view for AWS, Azure, and GCP"},
+        {"icon": "🏢", "title": "Multi-Cloud", "desc": "Unified view for AWS and Azure, with GCP as sample data only"},
         {"icon": "🏷️", "title": "Virtual Tags", "desc": "Rule-based cost allocation to business owners"},
         {"icon": "💰", "title": "Budgeting", "desc": "Create budgets, forecasts, and track variance"},
         {"icon": "🤝", "title": "Shared Costs", "desc": "Allocate networking, security, and platform costs"},
