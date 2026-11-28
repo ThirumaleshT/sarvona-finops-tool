@@ -18,6 +18,7 @@ from analytics.anomaly_detection import AnomalyDetectionEngine, AnomalySeverity,
 from analytics.data_explorer import DataExplorer, VirtualCostDataSource
 from governance.rbac import RBACEngine, GovernanceEngine
 from cloud_checkr_style.core import CloudCheckrStyleEngine, ResourceType, CloudProvider
+from reports.sample_review import SAMPLE, REVIEW_URL, totals as review_totals, saving_text, markdown as review_markdown
 
 st.set_page_config(page_title="SARVONA FinOps Optimizer", page_icon="📊", layout="wide")
 
@@ -33,6 +34,13 @@ st.markdown("""
     """, unsafe_allow_html=True)
 
 st.title("📊 SARVONA FinOps Optimizer - Multi-Cloud Cost Governance")
+
+
+def book_review(where):
+    """Call to action: the real, human-checked Cloud Cost Review for AWS and Azure."""
+    st.link_button("📅 Book a Cloud Cost Review", f"{REVIEW_URL}?utm_source=finops-demo&utm_medium={where}",
+                   type="primary", use_container_width=True)
+
 st.markdown("---")
 
 if 'connected' not in st.session_state:
@@ -59,6 +67,9 @@ with st.sidebar:
         "passwords are needed. Never enter real credentials here. Connecting real accounts "
         "will use read-only access that you approve and can revoke."
     )
+    st.markdown("**Want this for your real account?** SARVONA's Cloud Cost Review covers AWS and Azure, "
+                "with read-only access and every finding checked by a person. Price on request.")
+    book_review("sidebar")
     providers = st.multiselect("Select Providers", ["AWS", "Azure", "GCP"], default=["AWS", "Azure"])
     aws_region = st.selectbox("Sample AWS region", ["us-east-1", "eu-west-1", "ap-south-1"])
 
@@ -135,7 +146,8 @@ with st.sidebar:
             st.success("Sample environment loaded. All figures below are sample data.")
 
 if st.session_state.connected:
-    st.warning("Sample data: these results are examples, not an analysis of your cloud account.")
+    st.warning("Sample data: these results are examples, not an analysis of your cloud account. "
+               "See the **Sample Review Report** tab for what a real Cloud Cost Review delivers.")
     col1, col2, col3, col4 = st.columns(4)
     total_cost = sum(r.get("monthly_cost", r.get("cost", 0)) for r in st.session_state.resources)
     total_savings = sum(r.get("PotentialSavings", 0) for r in st.session_state.resources)
@@ -152,7 +164,8 @@ if st.session_state.connected:
         "💰 Financial Planning",
         "🤝 Shared Costs",
         "🚨 Anomalies",
-        "⚙️ Governance"
+        "⚙️ Governance",
+        "📄 Sample Review Report"
     ])
 
     with tabs[0]:
@@ -431,8 +444,50 @@ if st.session_state.connected:
                 governance_engine.assess_resource(resource)
             st.success("Governance assessment complete!")
 
+    with tabs[6]:
+        st.subheader("📄 Sample Cloud Cost Review report")
+        st.warning("TEST data only: this is an example in the same format as SARVONA's Cloud Cost Review report, "
+                   "not an analysis of any real account.")
+        low, high, to_confirm = review_totals()
+        rate = SAMPLE["sample_usd_inr"]
+        st.markdown(f"**{SAMPLE['label']}** · {SAMPLE['provider']} · {SAMPLE['period']}")
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Spend in period", f"${SAMPLE['period_total']:,.2f}", f"≈ ₹{SAMPLE['period_total'] * rate:,.0f} (sample rate)", delta_color="off")
+        m2.metric("Estimated saving per month", f"${low:,.2f} – ${high:,.2f}")
+        m3.metric("Findings to be confirmed", to_confirm)
+        st.markdown("#### Findings")
+        st.dataframe(pd.DataFrame([{"#": f"F{i}", "Finding": f["title"], "Saving per month": saving_text(f),
+                                     "Effort": f["effort"], "Risk": f["risk"]}
+                                    for i, f in enumerate(SAMPLE["findings"], 1)]),
+                     use_container_width=True, hide_index=True)
+        for i, f in enumerate(SAMPLE["findings"], 1):
+            with st.expander(f"F{i}. {f['title']}"):
+                st.markdown(f"**Evidence:** {f['evidence']}\n\n**Action:** {f['action']}")
+        c_left, c_right = st.columns(2)
+        with c_left:
+            st.markdown("#### Needs more data")
+            for n in SAMPLE["needs_data"]:
+                st.markdown(f"- {n}")
+        with c_right:
+            st.markdown("#### Assumptions")
+            for a in SAMPLE["assumptions"]:
+                st.markdown(f"- {a}")
+        st.download_button("⬇️ Download sample report (Markdown)", review_markdown(),
+                           file_name="sarvona-sample-cloud-cost-review.md", mime="text/markdown")
+        st.markdown("---")
+        st.markdown("In a real review, the numbers are calculated by software from your own bill, "
+                    "and a person checks every finding before you see it.")
+        book_review("report")
+
 else:
     st.info("👋 Welcome! Press **Analyse sample data** in the sidebar to explore cost analysis, budgets, anomalies and governance on sample cloud resources.")
+    w1, w2 = st.columns([2, 1])
+    with w1:
+        st.markdown("**Want this for your real AWS or Azure account?** A SARVONA Cloud Cost Review uses read-only "
+                    "access, calculates every figure from your own bill, and a person checks every finding. "
+                    "Price on request.")
+    with w2:
+        book_review("welcome")
 
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -465,4 +520,4 @@ else:
                 st.write(feature['desc'])
 
 st.markdown("---")
-st.caption("SARVONA • Sample data only • [Privacy Policy](https://sarvona.si/privacy-policy/) • Contact: info@sarvona.si")
+st.caption(f"SARVONA • Sample data only • [Book a Cloud Cost Review]({REVIEW_URL}) • [Privacy Policy](https://sarvona.si/privacy-policy/) • Contact: info@sarvona.si")
